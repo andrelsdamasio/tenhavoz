@@ -19,7 +19,7 @@ export default function WhatsAppSupportButton({
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Falar com o suporte no WhatsApp"
-      className={`fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-green-600 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 ${className}`}
+      className={`fixed bottom-4 right-4 z-50 inline-flex items-center gap-2 rounded-full bg-green-600 p-3 text-sm sm:px-4 font-semibold text-white shadow-lg transition hover:bg-green-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-400 focus-visible:ring-offset-2 ${className}`}
     >
       <svg
         aria-hidden="true"
@@ -34,7 +34,7 @@ export default function WhatsAppSupportButton({
         <path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.2A8.4 8.4 0 1 1 21 11.5z" />
         <path d="M8.5 10h7M8.5 13.5h4.5" />
       </svg>
-      Suporte no WhatsApp
+      <span className="hidden sm:inline">Suporte no WhatsApp</span>
     </a>
   );
 }

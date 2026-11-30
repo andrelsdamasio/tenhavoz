@@ -105,7 +105,7 @@ export default async function DashboardLayout({
           </MobileMenu>
         </div>
       </header>
-      <main className="mx-auto max-w-4xl px-4 py-10">{children}</main>
+      <main className="mx-auto max-w-4xl px-4 pb-28 pt-10">{children}</main>
       <WhatsAppSupportButton userEmail={user?.email} />
     </div>
   );
