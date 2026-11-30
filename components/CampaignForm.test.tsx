@@ -29,7 +29,7 @@ describe("CampaignForm em passos", () => {
   });
 
   it("os passos seguintes ficam escondidos (mas no formulário)", () => {
-    expect((html.match(/<div hidden=""/g) ?? []).length).toBe(3);
+    expect((html.match(/flex-col gap-6 hidden/g) ?? []).length).toBe(3);
   });
 
   it("o formulário não depende da validação nativa do navegador", () => {

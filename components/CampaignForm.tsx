@@ -612,7 +612,84 @@ export default function CampaignForm({
         )}
       </nav>
 
-      <div hidden={step !== 0} className="flex flex-col gap-6">
+      <div className={`flex-col gap-6 ${step === 0 ? "flex" : "hidden"}`}>
+      <div>
+        <span className="mb-1 block text-sm font-medium">Personalização</span>
+        <div className="inline-flex rounded-md border border-gray-300 p-0.5">
+          <button
+            type="button"
+            onClick={() => handleModeChange("basico")}
+            className={`rounded px-3 py-1.5 text-sm font-medium ${
+              mode === "basico" ? "bg-ink text-white" : "text-gray-600 hover:bg-gray-100"
+            }`}
+          >
+            Modo básico
+          </button>
+          <button
+            type="button"
+            onClick={() => handleModeChange("avancado")}
+            className={`rounded px-3 py-1.5 text-sm font-medium ${
+              mode === "avancado" ? "bg-ink text-white" : "text-gray-600 hover:bg-gray-100"
+            }`}
+          >
+            Modo avançado
+          </button>
+        </div>
+        <p className="mt-1 text-xs text-gray-500">
+          {mode === "basico"
+            ? "Você escolhe o tema e uma das cores básicas. Link do Drive e forma de envio ficam no padrão recomendado."
+            : "Escolha qualquer cor por RGB ou código, adicione um link do Drive e defina como os e-mails são enviados."}
+        </p>
+      </div>
+      <div>
+        <div className="mb-1 flex items-baseline justify-between">
+          <label className="block text-sm font-medium" htmlFor="manifestText">
+            Texto do manifesto
+          </label>
+          <span
+            className={`text-xs ${bodyOverLimit ? (bodyOverLimitBlocking ? "text-red-600" : "text-amber-700") : "text-gray-500"}`}
+          >
+            {bodyLength} / {manifestCharLimit} caracteres
+            {manifestCharLimitEnabled ? "" : " (recomendado)"}
+          </span>
+        </div>
+        <textarea
+          id="manifestText"
+          name="manifestText"
+          required
+          rows={8}
+          value={manifestText}
+          onChange={(e) => setManifestText(e.target.value)}
+          className="w-full rounded-md border border-gray-300 px-3 py-2"
+        />
+        {bodyOverLimit && (
+          <div className="mt-1 flex items-start justify-between gap-3">
+            <p className={`text-xs ${bodyOverLimitBlocking ? "text-red-600" : "text-amber-700"}`}>
+              {bodyOverLimitBlocking
+                ? "Passou do limite — não é possível avançar para o pagamento até encurtar o texto (ou usar \"Encurtar com IA\")."
+                : "Passou do recomendado — o botão de envio continua funcionando normalmente, mas alguns apps de e-mail podem cortar o final da mensagem. Encurte se quiser eliminar esse risco."}
+            </p>
+            <button
+              type="button"
+              onClick={handleShortenText}
+              disabled={aiShortenLoading}
+              className="shrink-0 whitespace-nowrap text-xs font-medium text-brand-600 hover:underline disabled:opacity-60"
+            >
+              {aiShortenLoading ? "Encurtando..." : "Encurtar com IA"}
+            </button>
+          </div>
+        )}
+        {mode === "basico" && (
+          <p className="mt-1 text-xs text-gray-500">
+            {aiAutoFillLoading
+              ? "Gerando título, assunto e subtítulo automaticamente com IA..."
+              : title
+                ? "Título, assunto e subtítulo já gerados por IA — veja na pré-visualização. Mude para o modo avançado se quiser editar."
+                : "Assim que você terminar de escrever, a IA gera o título, o assunto e o subtítulo automaticamente."}
+          </p>
+        )}
+      </div>
+      {mode === "avancado" && (<p className="-mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500">Detalhes da página (modo avançado)</p>)}
       {mode === "avancado" && (
         <div>
           <div className="mb-1 flex items-baseline justify-between">
@@ -718,57 +795,9 @@ export default function CampaignForm({
       )}
       {mode === "basico" && <input type="hidden" name="subtitle" value={subtitle} />}
 
-      <div>
-        <div className="mb-1 flex items-baseline justify-between">
-          <label className="block text-sm font-medium" htmlFor="manifestText">
-            Texto do manifesto
-          </label>
-          <span
-            className={`text-xs ${bodyOverLimit ? (bodyOverLimitBlocking ? "text-red-600" : "text-amber-700") : "text-gray-500"}`}
-          >
-            {bodyLength} / {manifestCharLimit} caracteres
-            {manifestCharLimitEnabled ? "" : " (recomendado)"}
-          </span>
-        </div>
-        <textarea
-          id="manifestText"
-          name="manifestText"
-          required
-          rows={8}
-          value={manifestText}
-          onChange={(e) => setManifestText(e.target.value)}
-          className="w-full rounded-md border border-gray-300 px-3 py-2"
-        />
-        {bodyOverLimit && (
-          <div className="mt-1 flex items-start justify-between gap-3">
-            <p className={`text-xs ${bodyOverLimitBlocking ? "text-red-600" : "text-amber-700"}`}>
-              {bodyOverLimitBlocking
-                ? "Passou do limite — não é possível avançar para o pagamento até encurtar o texto (ou usar \"Encurtar com IA\")."
-                : "Passou do recomendado — o botão de envio continua funcionando normalmente, mas alguns apps de e-mail podem cortar o final da mensagem. Encurte se quiser eliminar esse risco."}
-            </p>
-            <button
-              type="button"
-              onClick={handleShortenText}
-              disabled={aiShortenLoading}
-              className="shrink-0 whitespace-nowrap text-xs font-medium text-brand-600 hover:underline disabled:opacity-60"
-            >
-              {aiShortenLoading ? "Encurtando..." : "Encurtar com IA"}
-            </button>
-          </div>
-        )}
-        {mode === "basico" && (
-          <p className="mt-1 text-xs text-gray-500">
-            {aiAutoFillLoading
-              ? "Gerando título, assunto e subtítulo automaticamente com IA..."
-              : title
-                ? "Título, assunto e subtítulo já gerados por IA — veja na pré-visualização. Mude para o modo avançado se quiser editar."
-                : "Assim que você terminar de escrever, a IA gera o título, o assunto e o subtítulo automaticamente."}
-          </p>
-        )}
-      </div>
       </div>
 
-      <div hidden={step !== 1} className="flex flex-col gap-6">
+      <div className={`flex-col gap-6 ${step === 1 ? "flex" : "hidden"}`}>
       <div>
         <label className="mb-1 block text-sm font-medium" htmlFor="recipients">
           E-mails de destino
@@ -829,35 +858,7 @@ export default function CampaignForm({
       </div>
       </div>
 
-      <div hidden={step !== 2} className="flex flex-col gap-6">
-      <div>
-        <span className="mb-1 block text-sm font-medium">Personalização</span>
-        <div className="inline-flex rounded-md border border-gray-300 p-0.5">
-          <button
-            type="button"
-            onClick={() => handleModeChange("basico")}
-            className={`rounded px-3 py-1.5 text-sm font-medium ${
-              mode === "basico" ? "bg-ink text-white" : "text-gray-600 hover:bg-gray-100"
-            }`}
-          >
-            Modo básico
-          </button>
-          <button
-            type="button"
-            onClick={() => handleModeChange("avancado")}
-            className={`rounded px-3 py-1.5 text-sm font-medium ${
-              mode === "avancado" ? "bg-ink text-white" : "text-gray-600 hover:bg-gray-100"
-            }`}
-          >
-            Modo avançado
-          </button>
-        </div>
-        <p className="mt-1 text-xs text-gray-500">
-          {mode === "basico"
-            ? "Você escolhe o tema e uma das cores básicas. Link do Drive e forma de envio ficam no padrão recomendado."
-            : "Escolha qualquer cor por RGB ou código, adicione um link do Drive e defina como os e-mails são enviados."}
-        </p>
-      </div>
+      <div className={`flex-col gap-6 ${step === 2 ? "flex" : "hidden"}`}>
 
       {mode === "avancado" && (
         <div>
@@ -944,7 +945,7 @@ export default function CampaignForm({
       </div>
       </div>
 
-      <div hidden={step !== 3} className="flex flex-col gap-6">
+      <div className={`flex-col gap-6 ${step === 3 ? "flex" : "hidden"}`}>
         <section className="rounded-lg border border-gray-200 bg-white p-4">
           <h2 className="mb-3 text-base font-semibold">Confira antes de continuar</h2>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
