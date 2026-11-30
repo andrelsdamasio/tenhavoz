@@ -64,6 +64,7 @@ export default function Template9({ campaign, mailtoUrl }: TemplateProps) {
           subject={campaign.subject}
           recipients={campaign.recipients}
           manifestText={campaign.manifest_text}
+        driveLink={campaign.drive_link}
           sendMode={campaign.send_mode}
           className="mt-6 rounded-xl bg-white p-4 text-left text-gray-900"
         />

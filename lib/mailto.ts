@@ -124,3 +124,14 @@ export function buildMailtoUrl(input: BuildMailtoInput): BuildMailtoResult {
     warnings,
   };
 }
+
+/**
+ * O mailto: não anexa arquivos, então o material de apoio (link do Drive)
+ * precisa viajar dentro do corpo do e-mail. Não duplica se o texto já o contém.
+ */
+export function withDriveLink(body: string, driveLink: string | null | undefined): string {
+  const link = (driveLink ?? "").trim();
+  if (!link || body.includes(link)) return body;
+  const base = body.replace(/\s+$/, "");
+  return `${base}${base ? "\n\n" : ""}Material de apoio e anexos: ${link}`;
+}

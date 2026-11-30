@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { withDriveLink } from "@/lib/mailto";
 
 interface CopyFallbackButtonsProps {
   subject: string;
   recipients: string[];
   manifestText: string;
+  /** Link do Drive: vai junto no texto copiado, igual ao botão de enviar. */
+  driveLink?: string | null;
   sendMode: "bcc" | "to";
   className?: string;
 }
@@ -25,10 +28,12 @@ export default function CopyFallbackButtons({
   subject,
   recipients,
   manifestText,
+  driveLink,
   sendMode,
   className,
 }: CopyFallbackButtonsProps) {
   const [copied, setCopied] = useState<FieldKey | null>(null);
+  const fullBody = withDriveLink(manifestText, driveLink);
 
   async function copy(text: string, which: FieldKey) {
     try {
@@ -65,10 +70,10 @@ export default function CopyFallbackButtons({
         />
         <Field
           label="Corpo do e-mail"
-          value={manifestText}
+          value={fullBody}
           rows={5}
           copied={copied === "body"}
-          onCopy={() => copy(manifestText, "body")}
+          onCopy={() => copy(fullBody, "body")}
         />
       </div>
     </div>

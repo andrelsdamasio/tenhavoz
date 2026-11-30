@@ -6,7 +6,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createPublicClient } from "@/lib/supabase/public";
 import { getPublishedCampaignBySlug, isCampaignExpired } from "@/lib/campaigns";
-import { buildMailtoUrl } from "@/lib/mailto";
+import { buildMailtoUrl, withDriveLink } from "@/lib/mailto";
 import { parseDriveLink } from "@/lib/campaign-input";
 import { getTemplateComponent } from "@/components/templates";
 import ViewTracker from "@/components/ViewTracker";
@@ -84,19 +84,19 @@ export default async function PublicCampaignPage({ params }: PageProps) {
     });
   }
 
-  const { url: mailtoUrl } = buildMailtoUrl({
-    recipients: validRecipients,
-    sendMode: campaign.send_mode,
-    subject: campaign.subject,
-    body: campaign.manifest_text,
-  });
-
-  const Template = getTemplateComponent(campaign.template_id);
-
   // Defesa em profundidade: campanhas salvas antes da validação server-side
   // do link do Drive podem ter um esquema não-http(s) (ex.: javascript:).
   // Nunca vira href na página pública.
   const driveLink = parseDriveLink(campaign.drive_link ?? "");
+  const { url: mailtoUrl } = buildMailtoUrl({
+    recipients: validRecipients,
+    sendMode: campaign.send_mode,
+    subject: campaign.subject,
+    body: withDriveLink(campaign.manifest_text, driveLink.ok ? driveLink.value : null),
+  });
+
+  const Template = getTemplateComponent(campaign.template_id);
+
   const safeCampaign = {
     ...campaign,
     recipients: validRecipients,

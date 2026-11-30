@@ -183,3 +183,16 @@ describe("buildMailtoUrl", () => {
     expect(result.isOverLimit).toBe(true);
   });
 });
+
+import { withDriveLink } from "./mailto";
+
+describe("withDriveLink", () => {
+  it("acrescenta o link no fim do corpo", () => {
+    expect(withDriveLink("Texto", "https://drive.google.com/x")).toBe("Texto\n\nMaterial de apoio e anexos: https://drive.google.com/x");
+  });
+  it("não duplica nem mexe sem link", () => {
+    expect(withDriveLink("Veja https://drive.google.com/x", "https://drive.google.com/x")).toBe("Veja https://drive.google.com/x");
+    expect(withDriveLink("Texto", null)).toBe("Texto");
+    expect(withDriveLink("Texto", "  ")).toBe("Texto");
+  });
+});

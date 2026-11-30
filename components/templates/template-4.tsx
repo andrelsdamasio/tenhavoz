@@ -68,6 +68,7 @@ export default function Template4({ campaign, mailtoUrl }: TemplateProps) {
           subject={campaign.subject}
           recipients={campaign.recipients}
           manifestText={campaign.manifest_text}
+        driveLink={campaign.drive_link}
           sendMode={campaign.send_mode}
           className="mt-6 border-t border-gray-100 pt-6"
         />
