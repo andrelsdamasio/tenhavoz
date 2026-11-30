@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useFormState, useFormStatus, flushSync } from "react-dom";
-import { buildMailtoUrl } from "@/lib/mailto";
+import { buildMailtoUrl, withDriveLink } from "@/lib/mailto";
 import { sanitizeSlug } from "@/lib/slug";
 import { getTemplateComponent } from "@/components/templates";
 import { TEMPLATE_NAMES } from "@/lib/template-names";
@@ -470,9 +470,9 @@ export default function CampaignForm({
       recipients,
       sendMode: effectiveSendMode,
       subject,
-      body: manifestText,
+      body: withDriveLink(manifestText, effectiveDriveLink),
     });
-  }, [recipientsRaw, effectiveSendMode, subject, manifestText]);
+  }, [recipientsRaw, effectiveSendMode, subject, manifestText, effectiveDriveLink]);
 
   const previewCampaign: Campaign = {
     id: "preview",

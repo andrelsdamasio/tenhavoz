@@ -64,6 +64,7 @@ export default function Template6({ campaign, mailtoUrl }: TemplateProps) {
           subject={campaign.subject}
           recipients={campaign.recipients}
           manifestText={campaign.manifest_text}
+        driveLink={campaign.drive_link}
           sendMode={campaign.send_mode}
           className="animate-fade-in-up rounded-xl border border-gray-200 bg-gray-50 p-4 [animation-delay:500ms]"
         />
