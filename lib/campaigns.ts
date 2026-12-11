@@ -15,6 +15,8 @@ export interface CreateCampaignInput {
   slug?: string;
   /** Cor hex escolhida para a template; null/undefined = cor padrão. */
   themeColor?: string | null;
+  /** Renovação: a campanha que esta renova (ela assume o link dela ao publicar). */
+  renewsCampaignId?: string | null;
 }
 
 const UNIQUE_VIOLATION = "23505";
@@ -47,6 +49,7 @@ export async function createDraftCampaign(
     template_id: input.templateId,
     theme_color: input.themeColor ?? null,
     status: "draft" as const,
+    ...(input.renewsCampaignId ? { renews_campaign_id: input.renewsCampaignId } : {}),
   };
 
   const { data, error } = await supabase
@@ -230,10 +233,28 @@ export async function publishCampaignAfterConfirmedPayment(
     return { campaign, alreadyPublished: true };
   }
 
-  const slug = campaign.slug ?? generateSlug(campaign.title);
   const expiresAt = campaign.duration_hours
     ? new Date(Date.now() + campaign.duration_hours * 60 * 60 * 1000).toISOString()
     : null;
+
+  // Renovação: troca o link com a versão anterior e publica, tudo no banco
+  // numa transação só (ver supabase/migrations/0026_campaign_renewals.sql).
+  if (campaign.renews_campaign_id && campaign.slug) {
+    const { error: renewError } = await admin.rpc("publish_campaign_renewal", {
+      p_new: campaignId,
+      p_expires_at: expiresAt,
+    });
+    if (renewError) throw renewError;
+    const { data: renewed, error: renewedError } = await admin
+      .from("campaigns")
+      .select("*")
+      .eq("id", campaignId)
+      .single();
+    if (renewedError) throw renewedError;
+    return { campaign: renewed, alreadyPublished: false };
+  }
+
+  const slug = campaign.slug ?? generateSlug(campaign.title);
 
   const { data: updated, error: updateError } = await admin
     .from("campaigns")
@@ -271,14 +292,31 @@ export function isCampaignExpired(campaign: Campaign): boolean {
 }
 
 /**
+ * A versão publicada mais nova desta campanha (renovações), ou null se ela
+ * mesma é a mais nova. A página pública usa para levar o link antigo à versão
+ * que está no ar.
+ */
+export async function getNewestVersion(
+  admin: SupabaseClient<Database>,
+  campaignId: string
+): Promise<{ id: string; slug: string | null } | null> {
+  const { data, error } = await admin.rpc("campaign_newest_version", { p_id: campaignId });
+  if (error) throw error;
+  return data?.[0] ?? null;
+}
+
+/**
  * Cria um rascunho novo com o mesmo conteúdo de uma campanha existente
- * (duplicar ou renovar uma encerrada). O link (slug) da original continua dela:
- * o rascunho recebe o mesmo nome-base com sufixo, via createDraftCampaign.
+ * (duplicar ou renovar uma encerrada). O rascunho recebe o mesmo nome-base
+ * com sufixo, via createDraftCampaign. Na renovação (renew), a cópia guarda
+ * de qual campanha veio e, quando o pagamento confirma, assume o link dela
+ * (publishCampaignAfterConfirmedPayment): o link e o número continuam.
  */
 export async function duplicateCampaign(
   supabase: SupabaseClient<Database>,
   userId: string,
-  source: Campaign
+  source: Campaign,
+  options: { renew?: boolean } = {}
 ): Promise<Campaign> {
   return createDraftCampaign(supabase, userId, {
     title: source.title,
@@ -291,5 +329,6 @@ export async function duplicateCampaign(
     templateId: source.template_id,
     slug: source.slug ?? undefined,
     themeColor: source.theme_color,
+    renewsCampaignId: options.renew ? source.id : null,
   });
 }

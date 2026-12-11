@@ -48,6 +48,13 @@ export default async function CheckoutPage({
     ""
   );
 
+  // Renovação: depois de pago, vale o link da campanha que está sendo renovada.
+  let publicSlug = campaign.slug;
+  if (campaign.renews_campaign_id) {
+    const parent = await getCampaignForOwner(supabase, campaign.renews_campaign_id).catch(() => null);
+    if (parent?.slug) publicSlug = parent.slug;
+  }
+
   return (
     <div className="mx-auto max-w-4xl">
 
@@ -85,7 +92,7 @@ export default async function CheckoutPage({
 
       <CouponCheckoutPanel
         campaignTitle={campaign.title}
-        siteLabel={campaign.slug ? `${siteHost}/${campaign.slug}` : null}
+        siteLabel={publicSlug ? `${siteHost}/${publicSlug}` : null}
         userEmail={user.email ?? null}
         campaignId={campaign.id}
         price72hCents={price72hCents}

@@ -1,12 +1,23 @@
-/** Normaliza um texto pro formato de slug (minúsculo, sem acento, hifens). */
+const SLUG_MAX = 60;
+
+/**
+ * Normaliza um texto pro formato de slug (minúsculo, sem acento, hifens).
+ * Passando de 60 letras, corta na última palavra inteira (nunca sai um
+ * pedaço como "...querem-vot"). Só vale para links novos: os salvos não mudam.
+ */
 export function sanitizeSlug(input: string): string {
-  return input
+  const full = input
     .normalize("NFD")
     .replace(new RegExp("[\\u0300-\\u036f]", "g"), "") // remove acentos (marcas combinantes pos-NFD)
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "")
-    .slice(0, 60);
+    .replace(/(^-|-$)/g, "");
+  if (full.length <= SLUG_MAX) return full;
+  // Se a letra 61 é um hífen, a palavra 60 termina inteira; senão volta até o último hífen.
+  const cut = full.slice(0, SLUG_MAX + 1);
+  const lastHyphen = cut.lastIndexOf("-");
+  // Uma palavra só, maior que o limite: não há onde cortar, corta seco.
+  return lastHyphen > 0 ? cut.slice(0, lastHyphen) : full.slice(0, SLUG_MAX);
 }
 
 /**

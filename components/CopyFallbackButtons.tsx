@@ -11,6 +11,8 @@ interface CopyFallbackButtonsProps {
   driveLink?: string | null;
   sendMode: "bcc" | "to";
   className?: string;
+  /** Título acima dos campos; padrão "Caso o botão não funcione". */
+  heading?: string;
 }
 
 type FieldKey = "recipients" | "subject" | "body";
@@ -31,6 +33,7 @@ export default function CopyFallbackButtons({
   driveLink,
   sendMode,
   className,
+  heading = "Caso o botão não funcione",
 }: CopyFallbackButtonsProps) {
   const [copied, setCopied] = useState<FieldKey | null>(null);
   const fullBody = withDriveLink(manifestText, driveLink);
@@ -50,7 +53,7 @@ export default function CopyFallbackButtons({
   return (
     <div className={className}>
       <p className="mb-3 text-sm font-medium text-gray-700">
-        Caso o botão não funcione
+        {heading}
       </p>
 
       <div className="flex flex-col gap-3">

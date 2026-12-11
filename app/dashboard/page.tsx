@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { listCampaignsForUser } from "@/lib/campaigns";
-import { getCampaignStats, getDailyStats } from "@/lib/events";
+import { getCampaignStats, getDailyStats, getLineageStats } from "@/lib/events";
 import { clickRate, sumDaily } from "@/lib/campaign-stats";
 import { getReferralSummary, REFERRAL_DISCOUNT_PERCENT } from "@/lib/referral";
 import CampaignCard from "@/components/CampaignCard";
@@ -125,6 +125,13 @@ export default async function DashboardPage({ searchParams }: PageProps) {
   const campaignIds = campaigns.map((c) => c.id);
   const publishedIds = campaigns.filter((c) => c.status === "published").map((c) => c.id);
   const stats = await getCampaignStats(admin, campaignIds);
+  // Cartão de cada campanha: soma as versões anteriores (renovações), o mesmo
+  // número da página pública. Os totais do alto usam `stats` (cada versão uma
+  // vez só). Se falhar, o cartão mostra só o desta versão.
+  const lineage = await getLineageStats(admin, campaignIds).catch((err) => {
+    console.error("[dashboard] falha ao somar as versões anteriores", err);
+    return stats;
+  });
   // O gráfico é um extra: se falhar, a lista continua funcionando.
   const daily = await getDailyStats(admin, publishedIds, 14).catch((err) => {
     console.error("[dashboard] falha ao carregar o gráfico diário", err);
@@ -280,8 +287,8 @@ export default async function DashboardPage({ searchParams }: PageProps) {
             <CampaignCard
               key={campaign.id}
               campaign={campaign}
-              views={stats[campaign.id]?.views ?? 0}
-              clicks={stats[campaign.id]?.clicks ?? 0}
+              views={lineage[campaign.id]?.views ?? 0}
+              clicks={lineage[campaign.id]?.clicks ?? 0}
               daily={daily[campaign.id]}
               siteUrl={SITE_URL}
             />

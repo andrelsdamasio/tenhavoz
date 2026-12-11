@@ -39,6 +39,29 @@ export async function getCampaignStats(
   return stats;
 }
 
+/**
+ * Como getCampaignStats, mas somando as versões anteriores de cada campanha
+ * (renovações). É o número da página pública e do cartão da campanha no
+ * painel. Não some estes números entre campanhas: a mesma versão antiga
+ * entra na conta de todas as que vieram depois dela.
+ */
+export async function getLineageStats(
+  admin: SupabaseClient<Database>,
+  campaignIds: string[]
+): Promise<Record<string, CampaignStats>> {
+  if (campaignIds.length === 0) return {};
+
+  const { data, error } = await admin.rpc("campaign_lineage_totals", { p_ids: campaignIds });
+  if (error) throw error;
+
+  const stats: Record<string, CampaignStats> = {};
+  for (const id of campaignIds) stats[id] = { views: 0, clicks: 0 };
+  for (const row of data ?? []) {
+    stats[row.campaign_id] = { views: Number(row.views), clicks: Number(row.clicks) };
+  }
+  return stats;
+}
+
 /** Visualizações e cliques por dia (últimos `days` dias) de cada campanha. */
 export async function getDailyStats(
   admin: SupabaseClient<Database>,
