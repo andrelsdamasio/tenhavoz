@@ -6,7 +6,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tenhavoz.com.br";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "TenhaVoz",
+  title: "TenhaVoz · Pressione quem decide por e-mail ou faça uma vaquinha",
   description: "Crie campanhas de manifesto e mobilize pessoas por e-mail.",
   openGraph: {
     title: "TenhaVoz",

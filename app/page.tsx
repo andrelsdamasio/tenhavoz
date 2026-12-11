@@ -1,8 +1,7 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import HomeAuthLinks from "@/components/HomeAuthLinks";
 import Logo from "@/components/Logo";
-import WhatsNew from "@/components/WhatsNew";
-import { entriesFor } from "@/lib/whats-new";
 import Reveal from "@/components/Reveal";
 import WhatsAppSupportButton from "@/components/WhatsAppSupportButton";
 import ThemeShowcase from "@/components/ThemeShowcase";
@@ -16,6 +15,10 @@ import { listActiveFundraisers } from "@/lib/fundraiser-public";
 import { ActiveFundraisers, FundraisingExplainer, TrustStrip, TwoPathsSection } from "@/components/FundraisingHomeSections";
 
 export const revalidate = 60;
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const STEPS = [
   {
@@ -148,7 +151,6 @@ export default async function HomePage() {
 
   return (
     <main className="paper-grain relative overflow-hidden bg-paper">
-      <WhatsNew entries={entriesFor(false)} popupOnly />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c") }}

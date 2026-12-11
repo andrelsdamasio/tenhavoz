@@ -2,6 +2,7 @@ import { findInvalidEmails, isValidEmailAddress } from "@/lib/email-address";
 import AdSlot from "@/components/AdSlot";
 import { getAdToShow } from "@/lib/ad-display";
 import CreateYourOwnLink from "@/components/CreateYourOwnLink";
+import CampaignShareInvite from "@/components/CampaignShareInvite";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -15,6 +16,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { listComments, type PublicComment } from "@/lib/comments";
 
 export const revalidate = 60;
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://tenhavoz.com.br";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -117,9 +120,10 @@ export default async function PublicCampaignPage({ params }: PageProps) {
     <>
       <ViewTracker campaignId={campaign.id} />
       <Template campaign={safeCampaign} mailtoUrl={mailtoUrl} />
+      <CampaignShareInvite url={`${SITE_URL}/${slug}`} title={campaign.title} />
       <div className="bg-paper px-4 py-6">
         <div className="mx-auto max-w-3xl">
-          <AdSlot ad={ad} showEmpty />
+          <AdSlot ad={ad} />
         </div>
       </div>
       <CommentsSection
