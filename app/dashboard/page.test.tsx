@@ -29,6 +29,7 @@ vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => ({}) }));
 const getCampaignStats = vi.fn(async (): Promise<Record<string, unknown>> => ({}));
 vi.mock("@/lib/events", () => ({
   getCampaignStats: (...a: []) => getCampaignStats(...a),
+  getLineageStats: (...a: []) => getCampaignStats(...a),
   getDailyStats: async (_a: unknown, ids: string[]) =>
     Object.fromEntries(ids.map((id) => [id, [{ date: "2026-11-08", views: 3, clicks: 1 }]])),
 }));

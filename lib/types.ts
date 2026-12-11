@@ -30,6 +30,8 @@ export interface Campaign {
   expires_at: string | null;
   /** Quando o dono foi avisado (por e-mail) de que a campanha está para encerrar. */
   expiry_notified_at: string | null;
+  /** Renovação: a campanha que esta renova. Ao publicar, esta assume o link dela. */
+  renews_campaign_id?: string | null;
   created_at: string;
 }
 
@@ -273,6 +275,18 @@ export interface Database {
       campaign_daily: {
         Args: { p_ids: string[]; p_days: number };
         Returns: { campaign_id: string; day: string; views: number; clicks: number }[];
+      };
+      campaign_lineage_totals: {
+        Args: { p_ids: string[] };
+        Returns: { campaign_id: string; views: number; clicks: number }[];
+      };
+      campaign_newest_version: {
+        Args: { p_id: string };
+        Returns: { id: string; slug: string | null }[];
+      };
+      publish_campaign_renewal: {
+        Args: { p_new: string; p_expires_at: string | null };
+        Returns: undefined;
       };
     };
   };

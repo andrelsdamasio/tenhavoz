@@ -4,9 +4,12 @@ import { getAdToShow } from "@/lib/ad-display";
 import CreateYourOwnLink from "@/components/CreateYourOwnLink";
 import CampaignShareInvite from "@/components/CampaignShareInvite";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { createPublicClient } from "@/lib/supabase/public";
-import { getPublishedCampaignBySlug, isCampaignExpired } from "@/lib/campaigns";
+import { getNewestVersion, getPublishedCampaignBySlug, isCampaignExpired } from "@/lib/campaigns";
+import { getLineageStats } from "@/lib/events";
+import CampaignClickCounter from "@/components/CampaignClickCounter";
+import ExpiredCampaign from "@/components/ExpiredCampaign";
 import { buildMailtoUrl, withDriveLink } from "@/lib/mailto";
 import { parseDriveLink } from "@/lib/campaign-input";
 import { getTemplateComponent } from "@/components/templates";
@@ -64,17 +67,25 @@ export default async function PublicCampaignPage({ params }: PageProps) {
     notFound();
   }
 
-  if (isCampaignExpired(campaign)) {
-    return (
-      <main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-3 px-6 text-center">
-        <h1 className="text-2xl font-bold text-gray-900">Campanha encerrada</h1>
-        <p className="text-gray-600">
-          O prazo desta campanha (&quot;{campaign.title}&quot;) já acabou e o
-          link de envio não está mais disponível.
-        </p>
-      </main>
-    );
+  const admin = createAdminClient();
+
+  // Versão antiga de uma campanha renovada: leva para a versão mais nova.
+  // Se a consulta falhar, segue mostrando esta (nunca derruba a página).
+  const newest = await getNewestVersion(admin, campaign.id).catch((err) => {
+    console.error("[campanha] falha ao procurar versão mais nova", { slug, err });
+    return null;
+  });
+  if (newest?.slug && newest.slug !== slug) {
+    redirect(`/${newest.slug}`);
   }
+
+  // Mesmo número do cartão no painel de quem criou. Se falhar, o contador some.
+  const clicks = await getLineageStats(admin, [campaign.id])
+    .then((stats) => stats[campaign.id]?.clicks ?? 0)
+    .catch((err) => {
+      console.error("[campanha] falha ao contar os cliques", { slug, err });
+      return null;
+    });
 
   // Rede de segurança para campanhas já salvas: um único endereço inválido
   // (ex.: ".gov.b") faria o app de e-mail recusar a mensagem para TODOS. Os
@@ -91,6 +102,22 @@ export default async function PublicCampaignPage({ params }: PageProps) {
   // do link do Drive podem ter um esquema não-http(s) (ex.: javascript:).
   // Nunca vira href na página pública.
   const driveLink = parseDriveLink(campaign.drive_link ?? "");
+
+  if (isCampaignExpired(campaign)) {
+    return (
+      <ExpiredCampaign
+        title={campaign.title}
+        slug={slug}
+        clicks={clicks}
+        subject={campaign.subject}
+        recipients={validRecipients}
+        manifestText={campaign.manifest_text}
+        driveLink={driveLink.ok ? driveLink.value : null}
+        sendMode={campaign.send_mode}
+      />
+    );
+  }
+
   const { url: mailtoUrl } = buildMailtoUrl({
     recipients: validRecipients,
     sendMode: campaign.send_mode,
@@ -109,7 +136,7 @@ export default async function PublicCampaignPage({ params }: PageProps) {
   // Comentários são um extra: se falharem, a página e o botão de envio seguem normais.
   let comments: PublicComment[] = [];
   try {
-    comments = await listComments(createAdminClient(), campaign.id);
+    comments = await listComments(admin, campaign.id);
   } catch (err) {
     console.error("[campanha] falha ao carregar os comentários", { slug, err });
   }
@@ -120,6 +147,7 @@ export default async function PublicCampaignPage({ params }: PageProps) {
     <>
       <ViewTracker campaignId={campaign.id} />
       <Template campaign={safeCampaign} mailtoUrl={mailtoUrl} />
+      {clicks !== null && <CampaignClickCounter clicks={clicks} />}
       <CampaignShareInvite url={`${SITE_URL}/${slug}`} title={campaign.title} />
       <div className="bg-paper px-4 py-6">
         <div className="mx-auto max-w-3xl">

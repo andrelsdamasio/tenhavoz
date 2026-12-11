@@ -130,7 +130,7 @@ export async function duplicateCampaignAction(formData: FormData) {
 
   let copyId: string;
   try {
-    copyId = (await duplicateCampaign(supabase, user.id, source)).id;
+    copyId = (await duplicateCampaign(supabase, user.id, source, { renew: mode === "renew" })).id;
   } catch (err) {
     console.error("[duplicate-campaign] falha ao copiar a campanha", { campaignId, err });
     redirect("/dashboard?copy=error");
