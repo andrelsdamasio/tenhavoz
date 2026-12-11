@@ -100,7 +100,7 @@ export default async function FundraiserPage({ params, searchParams }: { params:
       />
       {!preview && (
         <div className="mx-auto max-w-3xl px-4 pb-6">
-          <AdSlot ad={ad} showEmpty />
+          <AdSlot ad={ad} />
         </div>
       )}
       {!preview && <TrustBox url={url} title={f.title} publishedAt={f.published_at} hasBudget={budget.length > 0} />}
